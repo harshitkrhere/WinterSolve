@@ -6,6 +6,11 @@ All notable changes to WinterSolve are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `debug` recognises unused Go variables, unused Go imports, and undefined Go
+  names from compiler diagnostics.
+
 ## [0.4.1] - 2026-11-15
 
 ### Added
