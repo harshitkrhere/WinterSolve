@@ -113,6 +113,11 @@ busy ports, and commands missing from PATH. With a stack trace, the first step
 points at the deepest frame in your own code, skipping `site-packages`,
 `node_modules`, and the runtime.
 
+For Go compiler output such as `./main.go:20:9: undefined: parseConfig`,
+`debug` recognises undefined names, unused local variables, and unused imports.
+Pass the output directly with `go build 2>&1 | wintersolve debug` or read a saved log
+with `wintersolve debug --file error.log`.
+
 ## `docs` — documentation health
 
 ```bash

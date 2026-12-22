@@ -200,7 +200,27 @@ def _rule(
 # Order is the order causes are listed in, so specific rules come before the
 # general ones they overlap with (a JavaScript "Cannot read properties of
 # undefined" is also a TypeError).
+GO_COMPILER_LOCATION = r"(?m:^[^\r\n]+\.go:\d+:\d+:[ \t]+)"
+
 RULES: list[ErrorRule] = [
+    _rule(
+        GO_COMPILER_LOCATION
+        + r"(?:declared and not used:[ \t]+\S|[^\s:]+[ \t]+declared and not used\b)",
+        "A Go local variable is declared but never used",
+        "Use the variable or remove its declaration at the reported line.",
+    ),
+    _rule(
+        GO_COMPILER_LOCATION
+        + r'"[^"\r\n]+"[ \t]+imported(?:[ \t]+as[ \t]+[^\s:]+)?[ \t]+and not used\b',
+        "A Go package is imported but never used",
+        "Remove the import or use a name from that package.",
+    ),
+    _rule(
+        GO_COMPILER_LOCATION + r"undefined:[ \t]+\S",
+        "Go cannot find the referenced name",
+        "Check the spelling and scope of the name at the reported line.",
+        "If it belongs to another package, import that package and qualify the exported name.",
+    ),
     _rule(
         r"ModuleNotFoundError|No module named",
         "Python dependency or import path issue",
@@ -424,7 +444,7 @@ LANGUAGE_SIGNATURES = [
         ),
     ),
     ("Node.js", re.compile(r"Cannot find module|node:|npm (?:ERR!|error)|listen EADDRINUSE")),
-    ("Go", re.compile(r"panic:|goroutine ")),
+    ("Go", re.compile(rf"panic:|goroutine |{GO_COMPILER_LOCATION}")),
     ("Rust", re.compile(r"thread '[^']*' panicked|error\[E\d+\]")),
     ("Java / JVM", re.compile(r"Exception in thread|\n\s+at [\w.$]+\(")),
     ("JavaScript", re.compile(r"\bReferenceError\b|Cannot read propert")),

@@ -63,6 +63,64 @@ class TestAnalyzeErrorText:
     def test_common_signatures(self, text: str, cause: str) -> None:
         assert cause in analyze_error_text(text).likely_causes
 
+    @pytest.mark.parametrize(
+        ("text", "cause", "advice"),
+        [
+            (
+                "./main.go:12:2: declared and not used: count",
+                "A Go local variable is declared but never used",
+                "Use the variable or remove its declaration",
+            ),
+            (
+                './main.go:4:2: "os" imported and not used',
+                "A Go package is imported but never used",
+                "Remove the import or use a name from that package",
+            ),
+            (
+                './main.go:2:8: "math/rand/v2" imported as rand and not used',
+                "A Go package is imported but never used",
+                "Remove the import or use a name from that package",
+            ),
+            (
+                "./main.go:2:22: count declared and not used",
+                "A Go local variable is declared but never used",
+                "Use the variable or remove its declaration",
+            ),
+            (
+                "./main.go:20:9: undefined: parseConfig",
+                "Go cannot find the referenced name",
+                "Check the spelling and scope of the name",
+            ),
+        ],
+    )
+    def test_go_compiler_diagnostic(self, text: str, cause: str, advice: str) -> None:
+        result = analyze_error_text(text)
+
+        assert result.likely_language == "Go"
+        assert result.likely_causes == [cause]
+        assert result.next_steps[0].startswith(advice)
+
+    def test_go_compiler_diagnostics_after_package_header(self) -> None:
+        text = (
+            "# example.test/demo\r\n"
+            "C:\\work\\main.go:12:2: declared and not used: count\r\n"
+            "./main.go:20:9: undefined: parseConfig\r\n"
+        )
+
+        result = analyze_error_text(text)
+
+        assert result.likely_language == "Go"
+        assert result.likely_causes == [
+            "A Go local variable is declared but never used",
+            "Go cannot find the referenced name",
+        ]
+
+    def test_non_go_undefined_is_not_a_go_diagnostic(self) -> None:
+        result = analyze_error_text("./main.js:20:9: undefined: parseConfig")
+
+        assert result.likely_language != "Go"
+        assert "Go cannot find the referenced name" not in result.likely_causes
+
     def test_unknown_error_is_honest(self) -> None:
         result = analyze_error_text("something odd happened")
 
