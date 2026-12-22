@@ -77,6 +77,16 @@ class TestAnalyzeErrorText:
                 "Remove the import or use a name from that package",
             ),
             (
+                './main.go:2:8: "math/rand/v2" imported as rand and not used',
+                "A Go package is imported but never used",
+                "Remove the import or use a name from that package",
+            ),
+            (
+                "./main.go:2:22: count declared and not used",
+                "A Go local variable is declared but never used",
+                "Use the variable or remove its declaration",
+            ),
+            (
                 "./main.go:20:9: undefined: parseConfig",
                 "Go cannot find the referenced name",
                 "Check the spelling and scope of the name",

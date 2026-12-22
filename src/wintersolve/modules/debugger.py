@@ -204,12 +204,14 @@ GO_COMPILER_LOCATION = r"(?m:^[^\r\n]+\.go:\d+:\d+:[ \t]+)"
 
 RULES: list[ErrorRule] = [
     _rule(
-        GO_COMPILER_LOCATION + r"declared and not used:[ \t]+\S",
+        GO_COMPILER_LOCATION
+        + r"(?:declared and not used:[ \t]+\S|[^\s:]+[ \t]+declared and not used\b)",
         "A Go local variable is declared but never used",
         "Use the variable or remove its declaration at the reported line.",
     ),
     _rule(
-        GO_COMPILER_LOCATION + r'"[^"\r\n]+"[ \t]+imported and not used\b',
+        GO_COMPILER_LOCATION
+        + r'"[^"\r\n]+"[ \t]+imported(?:[ \t]+as[ \t]+[^\s:]+)?[ \t]+and not used\b',
         "A Go package is imported but never used",
         "Remove the import or use a name from that package.",
     ),
